@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FungiFind: la mappa dei funghi che funziona senza rete</title>
+<meta name="description" content="Stima giorno per giorno dove è più probabile trovare 21 funghi. Un solo file da scaricare, con mappe, sentieri e satellite, che funziona anche senza campo. Per ora è pronta la Calabria.">
+<meta name="theme-color" content="#0e3b2c">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+<header class="bosco" id="mappa">
+  <nav aria-label="Sezioni">
+    <a class="marchio" href="#mappa"><img src="img/logo.svg" alt="" width="50" height="32">FungiFind</a>
+    <div><a href="#come">Come funziona</a><a href="#funghi">Funghi</a><a href="#schermate">Schermate</a><a href="#legenda">Legenda</a><a href="#offline">Senza rete</a><a class="tasto" href="#scarica">Scarica</a></div>
+  </nav>
+  <div class="apertura">
+    <div class="testo">
+      <h1>Dove cercare i funghi, anche senza campo</h1>
+      <p class="guida">FungiFind divide il territorio in quadrati di circa 250 metri e stima, giorno per giorno, la probabilità di trovare 21 funghi. Mappe, sentieri e satellite stanno in un solo file: lo scarichi e lo usi senza rete.</p>
+      <section id="regione" aria-live="polite">
+        <h2 id="r-nome">Scegli la tua regione</h2>
+        <p id="r-testo">Tocca una regione sulla mappa. Per ora è pronta la Calabria.</p>
+        <div class="riga" id="r-tasti"><a class="tasto" href="#scarica">Scarica la Calabria</a></div>
+        <label for="r-lista">Oppure scegli dall'elenco <select id="r-lista"><option value="">Tutta l'Italia</option></select></label>
+      </section>
+    </div>
+    <svg id="italia" viewBox="-70 0 1120 1190" role="group" aria-label="Mappa dell'Italia. Scegli una regione">
+      <g id="anelli"></g>
+      <image href="img/italia.webp" x="10" y="8" width="900" height="1176"/>
+      <image href="img/calabria.webp" x="684" y="709" width="121" height="226"/>
+      <g id="regioni"></g>
+      <g id="luoghi" aria-hidden="true"></g>
+      <g id="insegna" aria-hidden="true"><path d="M795 800h34"/><text x="838" y="812">Calabria</text><text class="sotto" x="839" y="846">pronta</text></g>
+      <text id="nome" aria-hidden="true"></text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<section class="fascia" id="come">
+  <h2>Tre cose fanno salire la percentuale</h2>
+  <p class="guida">Il posto giusto, il tempo giusto e qualcuno che lì il fungo l'ha già trovato. Sposta i cursori: la formula è la stessa dell'app.</p>
+  <div class="prova">
+    <form id="p-form" onsubmit="return false">
+      <label for="p-sp">Fungo <select id="p-sp"></select></label>
+      <label for="p-g">Giorno <output id="o-g"></output><input type="range" id="p-g" min="1" max="365" value="283"></label>
+      <label for="p-mm">Pioggia nel periodo utile <output id="o-mm"></output><input type="range" id="p-mm" min="0" max="120" value="45"></label>
+      <label for="p-ts">Temperatura del suolo <output id="o-ts"></output><input type="range" id="p-ts" min="-2" max="30" value="13"></label>
+      <label for="p-t">Quanto è adatto il posto <output id="o-t"></output><input type="range" id="p-t" min="0" max="100" value="85"></label>
+      <label class="spunta" for="p-foto"><input type="checkbox" id="p-foto"> Qualcuno l'ha già fotografato lì</label>
+    </form>
+    <div class="esito">
+      <div id="p-mappa" aria-hidden="true"></div>
+      <p id="p-frase" role="status"></p>
+    </div>
+    <dl class="pesi">
+      <div><dt>Territorio <b id="b-t"></b></dt><dd><i id="i-t"></i>Bosco, quota, suolo e pendenza. Ogni fungo ha i suoi alberi: il porcino cerca faggio, abete e castagno.</dd></div>
+      <div><dt>Meteo <b id="b-m"></b></dt><dd><i id="i-m"></i>Pioggia delle ultime settimane, stagione, calore del suolo, gelo e vento. La pioggia passata è quella misurata da radar e pluviometri della Protezione Civile.</dd></div>
+      <div><dt>Segnalazioni <b id="b-s"></b></dt><dd><i id="i-s"></i>Ritrovamenti con foto pubblicati su iNaturalist, più i tuoi. Contano solo se quel giorno il tempo è favorevole.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="fascia lichene" id="funghi">
+  <h2>21 funghi, ognuno con la sua stagione</h2>
+  <p class="guida">Più il verde è intenso, più il mese è buono; il mese di oggi ha il bordo scuro. Tocca un fungo per sapere dove cresce e con che cosa si confonde.</p>
+  <div id="calendario" role="table" aria-label="Stagione di ogni fungo, mese per mese"></div>
+  <p class="avviso">Queste note non bastano per riconoscere un fungo: fai controllare ogni raccolta all'ispettorato micologico.</p>
+</section>
+
+<section class="fascia bosco" id="schermate">
+  <h2>Tre mappe nello stesso file</h2>
+  <p class="guida">Curve di livello per orientarti, strade per arrivare, satellite per distinguere faggete e pinete.</p>
+  <div class="scelta" role="group" aria-label="Tipo di mappa">
+    <button type="button" data-foto="curve" aria-pressed="true">Curve di livello</button><button type="button" data-foto="strade" aria-pressed="false">Strade</button><button type="button" data-foto="satellite" aria-pressed="false">Satellite</button>
+  </div>
+  <figure class="schermo"><picture><source id="s-tel" media="(max-width:600px)" srcset="img/curve-t.webp" width="780" height="1120"><img id="s-foto" src="img/curve.webp" width="1600" height="1000" loading="lazy" alt="FungiFind con le curve di livello: quadrati colorati, sentieri e cime attorno a Monte Cocuzzo"></picture>
+    <figcaption>Schermata vera: orecchioni, 24 dicembre 2026, tra Fiumefreddo Bruzio e Cosenza. Il computer era senza rete.</figcaption></figure>
+  <div class="coppia">
+    <img src="img/scheda.webp" width="702" height="1440" loading="lazy" alt="Scheda di un quadrato: 43 per cento per gli orecchioni, con territorio 73, meteo 89 e il grafico della pioggia">
+    <div>
+      <h3>Tocca un quadrato e ti dice perché</h3>
+      <p>Vedi quanto pesano il posto, il tempo e le segnalazioni, che cosa limita quel giorno e la pioggia caduta negli ultimi 21 giorni.</p>
+      <p>Il cursore in alto va da una settimana fa a nove giorni avanti, così scegli quando uscire.</p>
+    </div>
+    <img src="img/telefono.webp" width="702" height="1440" loading="lazy" alt="FungiFind sullo schermo di un telefono, con la mappa a quadrati della Catena Costiera">
+  </div>
+</section>
+
+<section class="fascia lichene" id="legenda">
+  <h2>Come si legge la mappa</h2>
+  <p class="guida">Più un quadrato è verde, più è probabile trovare lì, quel giorno, il fungo che hai scelto.</p>
+  <div id="l-colori" aria-hidden="true"></div>
+  <p class="estremi"><span>Quasi inutile andarci</span><span>Una volta su cinque</span><span>Due volte su cinque, o più</span></p>
+  <div class="voci">
+    <div><h3>Punti</h3><ul>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="8" fill="#6b3fa0" stroke="#fff" stroke-width="2.5"/></svg>Trovato da altri, specie confermata su iNaturalist</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="6.5" fill="#b79ad6" stroke="#fff" stroke-width="2.5"/></svg>Trovato da altri, specie da confermare</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="8" fill="#fff" stroke="#111" stroke-width="3"/></svg>Trovato da te</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="8" fill="#111" stroke="#111" stroke-width="3"/></svg>Cercato da te, senza trovarlo</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="8" fill="#1d6fe0" stroke="#fff" stroke-width="4"/></svg>Dove sei adesso</li>
+    </ul><p>I ritrovamenti sono quelli del fungo scelto. I quattro porcini compaiono insieme.</p></div>
+    <div><h3>Linee e simboli</h3><ul>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><g fill="none" stroke="#704218"><path d="M0 9q13-8 26 0t26 0M0 29q13-8 26 0t26 0" stroke-opacity=".5" stroke-width="1.2"/><path d="M0 19q13-8 26 0t26 0" stroke-width="2.4"/></g></svg>Curve di livello: una ogni 50 metri, più marcata ogni 200</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M0 24q14-16 26-7t26-7" fill="none" stroke="#6b4423" stroke-width="3" stroke-dasharray="9 5"/></svg>Strada sterrata</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M0 24q14-16 26-7t26-7" fill="none" stroke="#2f2418" stroke-width="2.4" stroke-dasharray="3 4"/></svg>Sentiero</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M0 11h52" stroke="#5b5148" stroke-width="10"/><path d="M0 11h52" stroke="#f49a5c" stroke-width="7.5"/><path d="M0 25h52" stroke="#5b5148" stroke-width="7"/><path d="M0 25h52" stroke="#fff" stroke-width="4.6"/></svg>Strade: arancione le più grandi, bianche le minori</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M0 23q13-15 26-6t26-6" fill="none" stroke="#3f7fae" stroke-width="3.4"/></svg>Fiumi e torrenti</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M26 7l10 19H16z" fill="#5a3210"/></svg>Cima, con la quota</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M14 18l12-10 12 10M18 16v11h16V16" fill="none" stroke="#8a1c1c" stroke-width="2.8"/></svg>Rifugio o riparo</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="5" fill="#1f5f8f"/></svg>Sorgente</li>
+    </ul><p>Le curve ci sono solo nella mappa «Curve di livello». Avvicinandoti compaiono altri sentieri, nomi e sorgenti.</p></div>
+    <div><h3>Comandi</h3><ul>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><rect x="14" y="5" width="24" height="24" fill="#349e5c" stroke="#111" stroke-width="3"/></svg>Tocca un quadrato: ti dice perché ha quella percentuale</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M5 17h42" stroke="#2f6b3c" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="17" r="8" fill="#2f6b3c"/></svg>Sposta il cursore per cambiare giorno</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="14" fill="#fff"/><g fill="none" stroke="#23291f" stroke-width="2"><circle cx="26" cy="17" r="7"/><circle cx="26" cy="17" r="3"/></g></svg>Ti mostra dove sei</li>
+      <li><svg viewBox="0 0 52 34" aria-hidden="true"><circle cx="26" cy="17" r="14" fill="#2f6b3c"/><path d="M26 10v14M19 17h14" stroke="#fff" stroke-width="3"/></svg>Aggiunge una tua osservazione</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="fascia" id="offline">
+  <h2>La scarichi una volta, poi funziona nel bosco</h2>
+  <p class="guida">Il file contiene già tutta la Calabria. Mentre cammini non c'è nulla da caricare, e non serve registrarsi.</p>
+  <h3>Cosa c'è nei <span class="mb">17</span> MB</h3>
+  <div id="peso"></div>
+  <div class="due">
+    <div><h3>Senza rete hai tutto</h3><ul><li>Le tre mappe di tutta la regione, con sentieri, cime e rifugi</li><li>Le percentuali dei 21 funghi, giorno per giorno</li><li>La tua posizione, se il dispositivo ha il GPS</li><li>Le tue osservazioni</li></ul></div>
+    <div><h3>Con la rete si aggiorna</h3><p>L'unica cosa che cambia è il meteo. Quando c'è campo l'app scarica da sola le nuove previsioni. Aprila a casa prima di partire: le previsioni coprono i nove giorni successivi.</p></div>
+  </div>
+</section>
+
+<section class="fascia lichene">
+  <div class="due">
+    <div id="fiducia">
+      <h2>Quanto puoi fidarti</h2>
+      <p>La prova: 182 ritrovamenti con foto, ognuno confrontato con altri giorni nello stesso posto. Ecco quante volte viene riconosciuto il giorno giusto.</p>
+      <div class="barre"><div><span>Tirando a caso</span><i style="width:50%">50%</i></div><div><span>FungiFind</span><i class="si" style="width:70%">70%</i></div></div>
+      <p>Non sa ancora distinguere un'uscita riuscita da una a vuoto. Per impararlo servono anche le uscite in cui non si è trovato nulla.</p>
+    </div>
+    <div id="osservazioni">
+      <h2>Le tue osservazioni restano tue</h2>
+      <p>Con il tasto + segni dove hai trovato un fungo, o dove l'hai cercato invano. Tutto resta sul tuo dispositivo, senza account e senza invii. Quando vuoi le esporti in un file CSV.</p>
+      <button type="button" class="tasto" id="condividi">VUOI CONDIVIDERE LA TUA OSSERVAZIONE?</button>
+      <p id="c-esito" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="fascia galletto" id="scarica">
+  <h2>Scarica la Calabria</h2>
+  <p class="guida">Un file da <span class="mb">17</span> MB, con il meteo del <span id="d-meteo">24 dicembre 2026</span>.</p>
+  <div class="riga"><a class="tasto scuro" href="calabria/index.html" download="FungiFind-Calabria.html">Scarica il file</a><a class="tasto vuoto" href="calabria/">Apri nel browser</a></div>
+  <div class="due">
+    <div><h3>Sul computer</h3><p>Scarica il file e aprilo con un doppio clic, con Chrome, Edge o Firefox. Puoi anche copiarlo su una chiavetta.</p></div>
+    <div><h3>Sul telefono</h3><p>Tocca «Apri nel browser» una volta con la rete e aggiungi la pagina alla schermata Home: dalla volta dopo parte anche senza campo. Sui telefoni è ancora in prova.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="fascia bosco">
+  <div class="due">
+    <div><h2>Prima di mangiarlo, fallo controllare</h2><p>FungiFind dice dove cercare, non se un fungo è commestibile. Porta sempre quello che raccogli all'ispettorato micologico dell'ASL o ASP. Informati sul permesso di raccolta e sulle regole dei parchi.</p></div>
+    <div><h3>Dati</h3><p>Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Rilievo Copernicus DEM. Satellite © <a href="https://esa-worldcover.org">ESA WorldCover 2021</a>, dati Copernicus Sentinel modificati (CC BY 4.0). Previsioni <a href="https://open-meteo.com">Open-Meteo</a>. Pioggia misurata <a href="https://radar.protezionecivile.it">Radar-DPC</a>, Protezione Civile (CC BY-SA). Ritrovamenti <a href="https://www.inaturalist.org">iNaturalist</a>. Suolo e boschi ISPRA, ISRIC SoilGrids, ARSSA, Copernicus. Confini ISTAT (CC BY 4.0).</p></div>
+  </div>
+</footer>
+
+<script src="dati.js"></script>
+<script src="regioni.js"></script>
+<script src="sito.js"></script>
+</body>
+</html>
