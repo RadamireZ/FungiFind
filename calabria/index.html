@@ -904,7 +904,7 @@ async function openMeteo(g, param) {
     const q = g.celle.slice(b, b + B), la = q.map(f => (LA - (Math.floor(f / g.nc) + .5) * g.passo).toFixed(4)), lo = q.map(f => (LO + (f % g.nc + .5) * g.passo).toFixed(4));
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=Europe/Rome&forecast_days=10&${param}`;
     let r = await fetch(u);
-    for (let i = 0; i < 3 && r.status === 429; i++) {stato('Aggiorno il meteo, attendo il servizio…'); await new Promise(k => setTimeout(k, 62e3)); r = await fetch(u);}
+    for (let i = 0; i < 3 && r.status === 429; i++) {if (/hour|dai/i.test(await r.text())) throw new Error('limite del servizio raggiunto, riprova più tardi'); stato('Aggiorno il meteo, attendo il servizio…'); await new Promise(k => setTimeout(k, 62e3)); r = await fetch(u);}
     if (!r.ok) throw new Error(r.status === 429 ? 'limite del servizio raggiunto' : 'errore ' + r.status);
     out.push(...[].concat(await r.json()));
   }
@@ -915,7 +915,7 @@ async function scaricaMeteo() {
   const F = D.fonti, V = F.variabili, fermo = WX ? giorno(WX.quando.slice(0, 10), -2) : '', primo = giorno(oggi(), -92), salvi = WX ? WX.giorni.filter(g => g <= fermo && g >= primo) : [];
   const ind = M.clamp(salvi.length ? Math.round((Date.parse(oggi()) - Date.parse(salvi[salvi.length - 1])) / 864e5) - 1 : 92, 2, 92); let senza = 0; for (let k = 1; k <= ind; k++) if (!MISURE.has(giorno(oggi(), -k))) senza = k;
   const altri = Object.keys(F.pioggia).filter(m => m !== F.base), no = () => null, base = await openMeteo(G, `past_days=${ind}&models=${F.base}&daily=${Object.values(V)}`), piog = await openMeteo(G, `past_days=${senza}&models=${altri}&daily=precipitation_sum`);
-  const med = await openMeteo(GL, `past_days=${ind}&models=${F.altri}&daily=${F.media.map(k => V[k])}`).catch(no), suo = med && await openMeteo(GL, `past_days=${ind}&models=${F.suolo.modelli}&daily=${Object.values(F.suolo.variabili).flat()}`).catch(no);
+  const rec = Math.min(ind, 14), med = await openMeteo(GL, `past_days=${rec}&models=${F.altri}&daily=${F.media.map(k => V[k])}`).catch(no), suo = med && await openMeteo(GL, `past_days=${rec}&models=${F.suolo.modelli}&daily=${Object.values(F.suolo.variabili).flat()}`).catch(no);
   const nuovi = base[0].daily.time, giorni = [...salvi.filter(g => g < nuovi[0]), ...nuovi], nd = giorni.length, da = nd - nuovi.length, v = {}, conta = nuovi.map(() => 1), mare = k => k === 'T' || k === 'TN' || k === 'TS' ? M.LAPSE : 0;
   if (nuovi.length < 10 || base.length !== NG) throw new Error('risposta incompleta');
   const LI = new Int32Array(NG * 4), LW = new Float32Array(NG * 4); G.celle.forEach((f, p) => vicini(GL, LA - (Math.floor(f / G.nc) + .5) * G.passo, LO + (f % G.nc + .5) * G.passo, LI, LW, p));
@@ -924,8 +924,8 @@ async function scaricaMeteo() {
     for (let p = 0; p < NG; p++) for (let d = 0; d < nuovi.length; d++) {
       const b = base[p].daily[V[k]][d]; let s = 0, n = 0; if (b != null) {s = b + z * base[p].elevation; n = 1;}
       if (k === 'P') {const R = {[F.base]: {[d]: b}}; for (const m of altri) {const t = piog[p].daily, j = t.time.indexOf(nuovi[d]); R[m] = {[d]: j < 0 ? null : t['precipitation_sum_' + m][j]};} const x = M.mediaPioggia(F.pioggia, R, d); a[p * nd + da + d] = x == null ? NaN : x; continue;}
-      for (const [f, nome] of fonti) {
-        let t = 0, ok = true; for (let q = p * 4; q < p * 4 + 4; q++) if (LW[q]) {const y = f[LI[q]].daily[nome], x = y && y[d]; if (x == null) {ok = false; break;} t += LW[q] * (x + z * f[LI[q]].elevation);}
+      for (const [f, nome] of fonti) {                                                           // gli altri modelli solo sulle ultime due settimane
+        const e = d - (nuovi.length - f[0].daily.time.length); if (e < 0) continue; let t = 0, ok = true; for (let q = p * 4; q < p * 4 + 4; q++) if (LW[q]) {const y = f[LI[q]].daily[nome], x = y && y[e]; if (x == null) {ok = false; break;} t += LW[q] * (x + z * f[LI[q]].elevation);}
         if (ok) {s += t; n++;}
       }
       if (k === 'T' && !p) conta[d] = n; if (n) a[p * nd + da + d] = s / n;
