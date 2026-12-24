@@ -14,7 +14,7 @@
 <header class="bosco" id="mappa">
   <nav aria-label="Sezioni">
     <a class="marchio" href="#mappa"><img src="img/logo.svg" alt="" width="50" height="32">FungiFind</a>
-    <div><a href="#come">Come funziona</a><a href="#funghi">Funghi</a><a href="#schermate">Schermate</a><a href="#legenda">Legenda</a><a href="#offline">Senza rete</a><a class="tasto" href="#scarica">Scarica</a></div>
+    <div><a href="#come">Come funziona</a><a href="#basi">Studi</a><a href="#funghi">Funghi</a><a href="#schermate">Schermate</a><a href="#legenda">Legenda</a><a href="#offline">Senza rete</a><a class="tasto" href="#scarica">Scarica</a></div>
   </nav>
   <div class="apertura">
     <div class="testo">
@@ -41,14 +41,14 @@
 
 <main>
 <section class="fascia" id="come">
-  <h2>Tre cose fanno salire la percentuale</h2>
-  <p class="guida">Il posto giusto, il tempo giusto e qualcuno che lì il fungo l'ha già trovato. Sposta i cursori: la formula è la stessa dell'app.</p>
+  <h2>Il posto giusto, al momento giusto</h2>
+  <p class="guida">La percentuale nasce da quanto il posto è adatto e da com'è stato il tempo. Sposta i cursori: la formula è la stessa dell'app.</p>
   <div class="prova">
     <form id="p-form" onsubmit="return false">
       <label for="p-sp">Fungo <select id="p-sp"></select></label>
       <label for="p-g">Giorno <output id="o-g"></output><input type="range" id="p-g" min="1" max="365" value="283"></label>
-      <label for="p-mm">Pioggia nel periodo utile <output id="o-mm"></output><input type="range" id="p-mm" min="0" max="120" value="45"></label>
-      <label for="p-ts">Temperatura del suolo <output id="o-ts"></output><input type="range" id="p-ts" min="-2" max="30" value="13"></label>
+      <label for="p-mm">Pioggia dell'ultimo mese <output id="o-mm"></output><input type="range" id="p-mm" min="0" max="120" value="60"></label>
+      <label for="p-ts">Temperatura media di 20 giorni <output id="o-ts"></output><input type="range" id="p-ts" min="-2" max="30" value="13"></label>
       <label for="p-t">Quanto è adatto il posto <output id="o-t"></output><input type="range" id="p-t" min="0" max="100" value="85"></label>
       <label class="spunta" for="p-foto"><input type="checkbox" id="p-foto"> Qualcuno l'ha già fotografato lì</label>
     </form>
@@ -57,11 +57,19 @@
       <p id="p-frase" role="status"></p>
     </div>
     <dl class="pesi">
-      <div><dt>Territorio <b id="b-t"></b></dt><dd><i id="i-t"></i>Bosco, quota, suolo e pendenza. Ogni fungo ha i suoi alberi: il porcino cerca faggio, abete e castagno.</dd></div>
-      <div><dt>Meteo <b id="b-m"></b></dt><dd><i id="i-m"></i>Pioggia delle ultime settimane, stagione, calore del suolo, gelo e vento. La pioggia passata è quella misurata da radar e pluviometri della Protezione Civile.</dd></div>
-      <div><dt>Segnalazioni <b id="b-s"></b></dt><dd><i id="i-s"></i>Ritrovamenti con foto pubblicati su iNaturalist, più i tuoi. Contano solo se quel giorno il tempo è favorevole.</dd></div>
+      <div><dt>Territorio <b id="b-t"></b></dt><dd><i id="i-t"></i>Bosco, quota, suolo, pendenza, incendi e tagli. Ogni fungo ha i suoi alberi: il porcino cerca faggio, abete e castagno.</dd></div>
+      <div><dt>Meteo <b id="b-m"></b></dt><dd><i id="i-m"></i>Undici voci: pioggia dell'ultimo mese, acqua nel suolo, temperatura di aria e suolo, stagione, umidità, gelo, vento e altre. La pioggia passata è quella misurata da radar e pluviometri della Protezione Civile; il resto è la media di 7 modelli meteo.</dd></div>
+      <div><dt>Segnalazioni <b id="b-s"></b></dt><dd><i id="i-s"></i>Ritrovamenti con foto pubblicati su iNaturalist, più i tuoi. Pesano poco: sono pochi, e dicono soprattutto dove passa la gente.</dd></div>
     </dl>
   </div>
+</section>
+
+<section class="fascia" id="basi">
+  <h2>Su cosa si basa</h2>
+  <p class="guida">Il peso di ogni voce dipende da quanto è solida la prova negli studi scientifici, non dai ritrovamenti in Calabria: sono troppo pochi. Il numero porta allo studio.</p>
+  <ul id="voci-modello"></ul>
+  <details><summary>Gli studi, uno per uno</summary><ol id="studi"></ol></details>
+  <p>La maggior parte viene da pinete e querceti di Spagna e Toscana e da faggete tedesche, e riguarda porcini e funghi legati agli alberi. Per le altre specie valgono gli stessi principi, con intervalli presi dalle loro abitudini conosciute.</p>
 </section>
 
 <section class="fascia lichene" id="funghi">
@@ -78,15 +86,15 @@
     <button type="button" data-foto="curve" aria-pressed="true">Curve di livello</button><button type="button" data-foto="strade" aria-pressed="false">Strade</button><button type="button" data-foto="satellite" aria-pressed="false">Satellite</button>
   </div>
   <figure class="schermo"><picture><source id="s-tel" media="(max-width:600px)" srcset="img/curve-t.webp" width="780" height="1120"><img id="s-foto" src="img/curve.webp" width="1600" height="1000" loading="lazy" alt="FungiFind con le curve di livello: quadrati colorati, sentieri e cime attorno a Monte Cocuzzo"></picture>
-    <figcaption>Schermata vera: orecchioni, 24 dicembre 2026, tra Fiumefreddo Bruzio e Cosenza. Il computer era senza rete.</figcaption></figure>
+    <figcaption>Schermata vera: orecchioni, 25 dicembre 2026, tra Fiumefreddo Bruzio e Cosenza. Il computer era senza rete.</figcaption></figure>
   <div class="coppia">
-    <img src="img/scheda.webp" width="702" height="1440" loading="lazy" alt="Scheda di un quadrato: 43 per cento per gli orecchioni, con territorio 73, meteo 89 e il grafico della pioggia">
+    <img src="img/scheda.webp" width="702" height="1440" loading="lazy" alt="Scheda di un quadrato: 49 per cento per gli orecchioni, con territorio 73, meteo 65 e 152 millimetri di pioggia in 30 giorni">
     <div>
       <h3>Tocca un quadrato e ti dice perché</h3>
-      <p>Vedi quanto pesano il posto, il tempo e le segnalazioni, che cosa limita quel giorno e la pioggia caduta negli ultimi 21 giorni.</p>
+      <p>Vedi quanto pesano il posto e il tempo, che cosa frena quel giorno e quanto è piovuto. Aprendo le sezioni trovi tutte le voci, lo storico fino a 90 giorni con la tabella da scaricare, e poi suolo, roccia, alberi, incendi e tagli.</p>
       <p>Il cursore in alto va da una settimana fa a nove giorni avanti, così scegli quando uscire.</p>
     </div>
-    <img src="img/telefono.webp" width="702" height="1440" loading="lazy" alt="FungiFind sullo schermo di un telefono, con la mappa a quadrati della Catena Costiera">
+    <img src="img/telefono.webp" width="702" height="1440" loading="lazy" alt="La stessa scheda con lo storico aperto: grafici di pioggia, temperatura e acqua nel suolo, e la tabella giorno per giorno">
   </div>
 </section>
 
@@ -129,7 +137,7 @@
   <div id="peso"></div>
   <div class="due">
     <div><h3>Senza rete hai tutto</h3><ul><li>Le tre mappe di tutta la regione, con sentieri, cime e rifugi</li><li>Le percentuali dei 21 funghi, giorno per giorno</li><li>La tua posizione, se il dispositivo ha il GPS</li><li>Le tue osservazioni</li></ul></div>
-    <div><h3>Con la rete si aggiorna</h3><p>L'unica cosa che cambia è il meteo. Quando c'è campo l'app scarica da sola le nuove previsioni. Aprila a casa prima di partire: le previsioni coprono i nove giorni successivi.</p></div>
+    <div><h3>Con la rete si aggiorna</h3><p>L'unica cosa che cambia è il meteo. Quando c'è campo l'app scarica da sola le nuove previsioni e la pioggia misurata fino al giorno prima. Nel file ci sono già gli ultimi tre mesi. Aprila a casa prima di partire: le previsioni coprono i nove giorni successivi.</p></div>
   </div>
 </section>
 
@@ -137,8 +145,8 @@
   <div class="due">
     <div id="fiducia">
       <h2>Quanto puoi fidarti</h2>
-      <p>La prova: 182 ritrovamenti con foto, ognuno confrontato con altri giorni nello stesso posto. Ecco quante volte viene riconosciuto il giorno giusto.</p>
-      <div class="barre"><div><span>Tirando a caso</span><i style="width:50%">50%</i></div><div><span>FungiFind</span><i class="si" style="width:70%">70%</i></div></div>
+      <p>La prova: 182 ritrovamenti con foto, ognuno confrontato con altri giorni nello stesso posto. Il modello non li ha mai usati per tararsi. Ecco quante volte riconosce il giorno giusto.</p>
+      <div class="barre"><div><span>Tirando a caso</span><i style="width:50%">50%</i></div><div><span>FungiFind</span><i class="si" style="width:68%">68%</i></div></div>
       <p>Non sa ancora distinguere un'uscita riuscita da una a vuoto. Per impararlo servono anche le uscite in cui non si è trovato nulla.</p>
     </div>
     <div id="osservazioni">
@@ -164,7 +172,7 @@
 <footer class="fascia bosco">
   <div class="due">
     <div><h2>Prima di mangiarlo, fallo controllare</h2><p>FungiFind dice dove cercare, non se un fungo è commestibile. Porta sempre quello che raccogli all'ispettorato micologico dell'ASL o ASP. Informati sul permesso di raccolta e sulle regole dei parchi.</p></div>
-    <div><h3>Dati</h3><p>Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Rilievo Copernicus DEM. Satellite © <a href="https://esa-worldcover.org">ESA WorldCover 2021</a>, dati Copernicus Sentinel modificati (CC BY 4.0). Previsioni <a href="https://open-meteo.com">Open-Meteo</a>. Pioggia misurata <a href="https://radar.protezionecivile.it">Radar-DPC</a>, Protezione Civile (CC BY-SA). Ritrovamenti <a href="https://www.inaturalist.org">iNaturalist</a>. Suolo e boschi ISPRA, ISRIC SoilGrids, ARSSA, Copernicus. Confini ISTAT (CC BY 4.0).</p></div>
+    <div><h3>Dati</h3><p>Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Rilievo Copernicus DEM. Satellite © <a href="https://esa-worldcover.org">ESA WorldCover 2021</a>, dati Copernicus Sentinel modificati (CC BY 4.0). Previsioni <a href="https://open-meteo.com">Open-Meteo</a>. Pioggia misurata <a href="https://radar.protezionecivile.it">Radar-DPC</a>, Protezione Civile (CC BY-SA). Ritrovamenti <a href="https://www.inaturalist.org">iNaturalist</a>. Suolo e boschi ISPRA, ISRIC SoilGrids, ARSSA, Copernicus, ETH. Incendi <a href="https://forest-fire.emergency.copernicus.eu">EFFIS</a>, © Unione Europea (CC BY 4.0). Tagli <a href="https://glad.umd.edu/dataset/global-2010-tree-cover-30-m">Hansen/UMD/Google/USGS/NASA</a> (CC BY 4.0). Confini ISTAT (CC BY 4.0).</p></div>
   </div>
 </footer>
 

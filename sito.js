@@ -56,12 +56,13 @@ const VICINI = [-70, -55, -40, -25, -15, -30, -45, -60, -75, -50, -30, -12, 0, 0
 $('p-mappa').innerHTML = VICINI.map((_, i) => `<i style="grid-area:${Math.floor(i / 9) + 1}/${i % 9 + 1}"></i>`).join('') + '<b></b>';
 const quadri = [...$('p-mappa').querySelectorAll('i')], centro = $('p-mappa').querySelector('b');
 $('p-sp').innerHTML = DATI.funghi.map((f, i) => `<option value="${i}">${f.nome}</option>`).join('');
-const LIMITI = {pioggia: 'è caduta poca pioggia', temperatura: 'il suolo non ha la temperatura giusta', stagione: 'non è la sua stagione', gelo: 'fa troppo freddo'};
+const LIMITI = {pioggia: 'è caduta poca pioggia', aria: 'l\'aria non ha la temperatura giusta', stagione: 'non è la sua stagione', gelo: 'fa troppo freddo'};
 function prova() {
-  const f = DATI.funghi[+$('p-sp').value], g = new Date(Date.UTC(2026, 0, +$('p-g').value)), mm = +$('p-mm').value, ts = +$('p-ts').value, t = +$('p-t').value, s = $('p-foto').checked ? .35 : 0;
-  const m = Modello.meteo(f, {ts, tn: ts - 5, sm: f.sm[0] + (f.sm[1] - f.sm[0]) * Math.min(1, mm / 40), rh: 80, w: 8, sn: 0}, Modello.daMm(f.rain, mm), Modello.stagione(f, g.toISOString().slice(0, 10)), 0, 0);
+  const f = DATI.funghi[+$('p-sp').value], g = new Date(Date.UTC(2026, 0, +$('p-g').value)), mm = +$('p-mm').value, ta = +$('p-ts').value, t = +$('p-t').value, s = $('p-foto').checked ? .12 : 0;
+  // acqua nel suolo ed evaporazione seguono la pioggia; calo di temperatura, umidità, vento e nebbia restano su valori normali
+  const m = Modello.meteo(f, {mm, riserva: Math.min(1, mm / 75), sm: NaN, bil: mm - 45, ta, ts: ta + .7, tn: ta - 5, sn: 0, calo: 3, caldo: 0, rh: 80, w: 8, neb: .3, st: Modello.stagione(f, g.toISOString().slice(0, 10))});
   const p = Modello.perc(t / 100, m.v, s) * 100, giorno = g.toLocaleDateString('it-IT', {day: 'numeric', month: 'long', timeZone: 'UTC'});
-  $('o-g').value = giorno; $('o-mm').value = mm + ' mm'; $('o-ts').value = ts + ' °C'; $('o-t').value = t + ' su 100';
+  $('o-g').value = giorno; $('o-mm').value = mm + ' mm'; $('o-ts').value = ta + ' °C'; $('o-t').value = t + ' su 100';
   centro.textContent = Math.round(p) + '%'; centro.style.background = colore(p);
   quadri.forEach((q, i) => q.style.background = colore(Modello.perc(Math.min(100, Math.max(0, t + VICINI[i])) / 100, m.v, 0) * 100));
   for (const [k, v] of [['t', t], ['m', m.v * 100], ['s', s * 100]]) {$('b-' + k).textContent = Math.round(v); $('i-' + k).style.setProperty('--v', v + '%');}
@@ -81,6 +82,15 @@ for (const b of $('calendario').querySelectorAll('button')) {
   riga.onclick = () => {nota.hidden = !nota.hidden; b.setAttribute('aria-expanded', !nota.hidden);};      // vale anche toccando i mesi
 }
 
+// ---------- su cosa si basa: voci del modello e studi ----------
+const PESO = {forte: 'prove forti', media: 'prove medie', debole: 'ipotesi'}, note = {}; let conta = 0;
+const rimandi = l => l.map(k => `<a href="#s-${k}">${note[k] = note[k] || ++conta}</a>`).join(', ');
+$('voci-modello').innerHTML = [...Object.values(Modello.FATTORI), ['Bosco né fitto né rado', 'media', ['densita', 'abeti']], ['Incendi', 'media', ['fuoco']], ['Tagli del bosco', 'media', ['ceppaie']], ['Acqua che il suolo trattiene', 'media', ['tessitura']]]
+  .map(([nome, prova, studi]) => `<li class="${prova}"><b>${nome}</b><span>${PESO[prova]}${studi.length ? ' ' + rimandi(studi) : ''}</span></li>`).join('');
+$('studi').innerHTML = Object.keys(note).map(k => {const [a, b, u] = DATI.studi[k]; return `<li id="s-${k}"><a href="${u}" rel="noopener noreferrer" target="_blank">${a}</a>. ${b}</li>`;}).join('');
+
+$('voci-modello').onclick = e => {if (e.target.closest('a')) document.querySelector('#basi details').open = true;};
+
 // ---------- legenda: i colori dei quadrati ----------
 $('l-colori').innerHTML = [0, 5, 10, 15, 20, 25, 30, 35, 40].map(v => `<i style="background:${colore(v)}">${v}%${v === 40 ? '+' : ''}</i>`).join('');
 
@@ -91,7 +101,7 @@ for (const b of document.querySelectorAll('[data-foto]')) b.onclick = () => {
 };
 
 // ---------- peso del file, date, condivisione ----------
-const PARTI = [['Satellite', 6.2, '#2f6f4a'], ['Boschi, suolo e quote', 5.6, '#8a5a2b'], ['Strade, sentieri e curve', 4, '#3f7fae'], ['Rilievo', .6, '#b7a27a'], ['Meteo, funghi e programma', .6, '#f7b718']], tot = PARTI.reduce((a, p) => a + p[1], 0);
+const PARTI = [['Satellite', 6.2, '#2f6f4a'], ['Boschi, suolo, incendi e quote', 7.2, '#8a5a2b'], ['Strade, sentieri e curve', 4, '#3f7fae'], ['Rilievo', .6, '#b7a27a'], ['Meteo di tre mesi, funghi e programma', .9, '#f7b718']], tot = PARTI.reduce((a, p) => a + p[1], 0);
 $('peso').innerHTML = `<div class="barra" aria-hidden="true">${PARTI.map(p => `<i style="width:${p[1] / tot * 100}%;background:${p[2]}"></i>`).join('')}</div><ul>${PARTI.map(p => `<li><i style="background:${p[2]}"></i>${p[0]}, ${p[1].toLocaleString('it-IT')} MB</li>`).join('')}</ul>`;
 document.querySelectorAll('.mb').forEach(e => e.textContent = DATI.mb.toFixed(0));
 if (DATI.meteo) $('d-meteo').textContent = new Date(DATI.meteo + 'T12:00:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
