@@ -59,8 +59,8 @@ $('p-sp').innerHTML = DATI.funghi.map((f, i) => `<option value="${i}">${f.nome}<
 const LIMITI = {pioggia: 'è caduta poca pioggia', aria: 'l\'aria non ha la temperatura giusta', stagione: 'non è la sua stagione', gelo: 'fa troppo freddo'};
 function prova() {
   const f = DATI.funghi[+$('p-sp').value], g = new Date(Date.UTC(2026, 0, +$('p-g').value)), mm = +$('p-mm').value, ta = +$('p-ts').value, t = +$('p-t').value, s = $('p-foto').checked ? .12 : 0;
-  // acqua nel suolo ed evaporazione seguono la pioggia; calo di temperatura, umidità, vento e nebbia restano su valori normali
-  const m = Modello.meteo(f, {mm, riserva: Math.min(1, mm / 75), sm: NaN, bil: mm - 45, ta, ts: ta + .7, tn: ta - 5, sn: 0, calo: 3, caldo: 0, rh: 80, w: 8, neb: .3, st: Modello.stagione(f, g.toISOString().slice(0, 10))});
+  // acqua nel suolo ed evaporazione seguono la pioggia; calo di temperatura e umidità restano su valori normali
+  const m = Modello.meteo(f, {mm, riserva: Math.min(1, mm / 75), sm: NaN, bil: mm - 45, ta, ts: ta + .7, tn: ta - 5, sn: 0, calo: 3, caldo: 0, rh: 80, st: Modello.stagione(f, g.toISOString().slice(0, 10))});
   const p = Modello.perc(t / 100, m.v, s) * 100, giorno = g.toLocaleDateString('it-IT', {day: 'numeric', month: 'long', timeZone: 'UTC'});
   $('o-g').value = giorno; $('o-mm').value = mm + ' mm'; $('o-ts').value = ta + ' °C'; $('o-t').value = t + ' su 100';
   centro.textContent = Math.round(p) + '%'; centro.style.background = colore(p);
@@ -83,9 +83,9 @@ for (const b of $('calendario').querySelectorAll('button')) {
 }
 
 // ---------- su cosa si basa: voci del modello e studi ----------
-const PESO = {forte: 'prove forti', media: 'prove medie', debole: 'ipotesi'}, note = {}; let conta = 0;
+const PESO = {forte: 'prove forti', media: 'prove medie', nessuna: 'solo da vedere, non contano'}, note = {}; let conta = 0;
 const rimandi = l => l.map(k => `<a href="#s-${k}">${note[k] = note[k] || ++conta}</a>`).join(', ');
-$('voci-modello').innerHTML = [...Object.values(Modello.FATTORI), ['Bosco né fitto né rado', 'media', ['densita', 'abeti']], ['Incendi', 'media', ['fuoco']], ['Tagli del bosco', 'media', ['ceppaie']], ['Acqua che il suolo trattiene', 'media', ['tessitura']]]
+$('voci-modello').innerHTML = [...Object.values(Modello.FATTORI), ['Bosco né fitto né rado', 'media', ['densita', 'abeti']], ['Incendi', 'media', ['fuoco']], ['Tagli del bosco', 'media', ['ceppaie']], ['Acqua che il suolo trattiene', 'media', ['tessitura']], ['Vento e nebbia', 'nessuna', ['nebbia']]]
   .map(([nome, prova, studi]) => `<li class="${prova}"><b>${nome}</b><span>${PESO[prova]}${studi.length ? ' ' + rimandi(studi) : ''}</span></li>`).join('');
 $('studi').innerHTML = Object.keys(note).map(k => {const [a, b, u] = DATI.studi[k]; return `<li id="s-${k}"><a href="${u}" rel="noopener noreferrer" target="_blank">${a}</a>. ${b}</li>`;}).join('');
 
